@@ -28,10 +28,5 @@ func NewServer(logger *log.Logger) *Server {
 		IdleTimeout:  15 * time.Second,
 	}
 
-	mySrv := &Server{}
-
-	mySrv.Log = logger
-	mySrv.HTTPServer = srv
-
-	return mySrv
+	return &Server{Log: logger, HTTPServer: srv}
 }

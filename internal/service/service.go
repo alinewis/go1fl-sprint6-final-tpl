@@ -11,7 +11,7 @@ func Convert(input string) (string, error) {
 	input = strings.TrimSpace(input)
 
 	if input == "" {
-		return "", errors.New("Ошибка пустого файла")
+		return "", errors.New("ошибка пустого файла")
 	}
 
 	index := strings.IndexFunc(input, func(r rune) bool {

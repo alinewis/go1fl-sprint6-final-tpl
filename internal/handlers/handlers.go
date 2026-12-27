@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"time"
@@ -14,6 +15,12 @@ func HandleHTML(w http.ResponseWriter, r *http.Request) {
 }
 
 func HandleUpload(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.Header().Set("Allow", http.MethodPost)
+		http.Error(w, "ожидается POST-запрос", http.StatusMethodNotAllowed)
+		return
+	}
+
 	file, header, err := r.FormFile("myFile")
 
 	if err != nil {
@@ -35,7 +42,7 @@ func HandleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Исключим перезапись локального файла при отправке двух файлов в одну секунду
-	fileName := time.Now().UTC().Format("02.01.2006 15-04-05") + "_" + header.Filename
+	fileName := time.Now().UTC().Format("02.01.2006_15-04-05.000000") + "_" + header.Filename
 
 	fileOutput, err := os.Create(fileName)
 	if err != nil {
@@ -51,6 +58,7 @@ func HandleUpload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.WriteHeader(http.StatusOK)
-	w.Write([]byte(output))
+	if _, err = w.Write([]byte(output)); err != nil {
+		log.Printf("ошибка записи ответа: %v", err)
+	}
 }
